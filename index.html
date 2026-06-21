@@ -1,0 +1,2736 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>For Gly</title>
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&display=swap" rel="stylesheet">
+
+    <!-- Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js"></script>
+
+    <style>
+        /* ==========================================================================
+           CSS VARIABLES & THEME
+           ========================================================================== */
+        :root {
+            /* Color Palette */
+            --color-bg-base: #0a0800;
+            --color-bg-current: #0a0800;
+            --color-primary: #ffcc00;
+            --color-primary-glow: rgba(255, 204, 0, 0.6);
+            --color-secondary: #ff9900;
+            --color-text-main: #fffae6;
+            --color-text-muted: #ccbba3;
+            --color-romantic-red: #3a0505;
+
+            /* Typography */
+            --font-serif: 'Playfair Display', serif;
+            --font-sans: 'Montserrat', sans-serif;
+
+            /* Spacing & Layout */
+            --spacing-xs: 0.5rem;
+            --spacing-sm: 1rem;
+            --spacing-md: 2rem;
+            --spacing-lg: 4rem;
+            --spacing-xl: 8rem;
+
+            /* Transitions */
+            --ease-out-expo: cubic-bezier(0.19, 1, 0.22, 1);
+            --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
+            --transition-slow: 1.2s var(--ease-out-expo);
+            --transition-fast: 0.3s ease;
+
+            /* Perspective */
+            --perspective-depth: 1400px;
+        }
+
+        /* ==========================================================================
+           RESET & BASE STYLES
+           ========================================================================== */
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+        }
+
+        html, body {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        ::-webkit-scrollbar {
+            display: none;
+        }
+
+        html {
+            font-size: 16px;
+            scroll-behavior: auto;
+        }
+
+        body {
+            background-color: var(--color-bg-current);
+            color: var(--color-text-main);
+            font-family: var(--font-sans);
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            transition: background-color 1.5s ease;
+            overscroll-behavior: none;
+            cursor: none;
+        }
+
+        /* Perspective stage for the whole scroll experience — gives scroll real depth */
+        main {
+            position: relative;
+            z-index: 1;
+            perspective: var(--perspective-depth);
+            transform-style: preserve-3d;
+        }
+
+        @media (max-width: 768px) {
+            main { perspective: 800px; }
+        }
+
+        /* ==========================================================================
+           TYPOGRAPHY
+           ========================================================================== */
+        h1, h2, h3, h4, h5, h6 {
+            font-family: var(--font-serif);
+            font-weight: 400;
+            line-height: 1.2;
+        }
+
+        .text-hero {
+            font-size: clamp(3.5rem, 12vw, 8rem);
+            letter-spacing: -0.02em;
+            margin-bottom: 0;
+            opacity: 0;
+            transform: translateY(30px);
+            will-change: transform, opacity, filter;
+        }
+
+        .text-title {
+            font-size: clamp(2rem, 5vw, 4rem);
+            margin-bottom: var(--spacing-sm);
+        }
+
+        .text-subtitle {
+            font-family: var(--font-serif);
+            font-size: clamp(1.2rem, 3vw, 2.5rem);
+            font-style: italic;
+            font-weight: 300;
+            color: var(--color-primary);
+            margin-bottom: 0.5rem;
+            opacity: 0;
+            will-change: opacity, transform, filter;
+        }
+
+        .text-signature {
+            font-family: var(--font-serif);
+            font-size: clamp(1rem, 2vw, 1.4rem);
+            font-style: italic;
+            font-weight: 400;
+            color: rgba(204, 187, 163, 0.7);
+            margin-top: 2rem;
+            opacity: 0;
+            letter-spacing: 0.1em;
+            position: relative;
+            display: inline-block;
+            will-change: opacity, transform, filter;
+        }
+
+        .text-signature::before,
+        .text-signature::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            width: 40px;
+            height: 1px;
+            background: linear-gradient(90deg, rgba(204,187,163,0) 0%, rgba(204,187,163,0.5) 50%, rgba(204,187,163,0) 100%);
+            transform: translateY(-50%);
+        }
+
+        .text-signature::before { left: -60px; }
+        .text-signature::after { right: -60px; }
+
+        .text-body {
+            font-size: clamp(1rem, 1.5vw, 1.5rem);
+            line-height: 1.8;
+            color: var(--color-text-muted);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .text-italic { font-style: italic; }
+
+        .text-highlight {
+            color: var(--color-primary);
+            text-shadow: 0 0 20px var(--color-primary-glow);
+        }
+
+        /* Motion-blur utility — applied/animated only via GSAP, velocity-driven, never static on a readable resting state */
+        .motion-blur-text {
+            will-change: filter, transform;
+        }
+
+        /* ==========================================================================
+           CUSTOM CURSOR
+           ========================================================================== */
+        #cursor-dot,
+        #cursor-ring {
+            position: fixed;
+            top: 0;
+            left: 0;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 99999;
+            transform: translate(-50%, -50%);
+            transition: opacity 0.3s ease, border-color 0.3s ease, background-color 0.3s ease;
+        }
+
+        #cursor-dot {
+            width: 6px;
+            height: 6px;
+            background-color: var(--color-primary);
+            box-shadow: 0 0 10px var(--color-primary);
+            opacity: 1;
+        }
+
+        #cursor-ring {
+            width: 40px;
+            height: 40px;
+            border: 1px solid var(--color-primary-glow);
+            transition: width 0.3s var(--ease-out-expo), height 0.3s var(--ease-out-expo);
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        .cursor-hover #cursor-ring {
+            width: 60px;
+            height: 60px;
+            border-color: var(--color-primary);
+            background-color: rgba(255, 204, 0, 0.1);
+        }
+
+        @media (max-width: 768px) {
+            #cursor-dot, #cursor-ring { display: none !important; }
+            body { cursor: auto; }
+        }
+
+        /* ==========================================================================
+           PRELOADER
+           ========================================================================== */
+        #preloader {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background-color: var(--color-bg-base);
+            z-index: 10000;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            cursor: none;
+        }
+
+        .preloader-svg {
+            width: 100px;
+            height: 100px;
+            margin-bottom: var(--spacing-md);
+        }
+
+        .preloader-svg path {
+            fill: none;
+            stroke: var(--color-primary);
+            stroke-width: 2;
+            stroke-dasharray: 1000;
+            stroke-dashoffset: 1000;
+        }
+
+        .preloader-text {
+            font-family: var(--font-serif);
+            font-size: 1.5rem;
+            color: var(--color-text-main);
+            letter-spacing: 0.2em;
+            opacity: 0;
+        }
+
+        .progress-bar-container {
+            width: 200px;
+            height: 2px;
+            background: rgba(255, 255, 255, 0.1);
+            margin-top: var(--spacing-md);
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            width: 0%;
+            height: 100%;
+            background: var(--color-primary);
+            box-shadow: 0 0 10px var(--color-primary);
+        }
+
+        #start-experience-text {
+            position: absolute;
+            top: 43%;
+            left: 50%;
+            transform: translate(-50%, 130px);
+            width: 100%;
+            text-align: center;
+            padding: 0 20px;
+            font-family: var(--font-sans);
+            font-size: 0.75rem;
+            letter-spacing: 0.4em;
+            text-transform: uppercase;
+            color: rgba(255, 255, 255, 0.7);
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        /* ==========================================================================
+           WEBGL & CANVAS BACKGROUNDS
+           ========================================================================== */
+        #webgl-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -2;
+            pointer-events: none;
+        }
+
+        #interactive-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        /* Soft vignette layer to deepen the 3D feel without touching WebGL */
+        #vignette-layer {
+            position: fixed;
+            inset: 0;
+            z-index: 5;
+            pointer-events: none;
+            background:
+                radial-gradient(ellipse at center, transparent 35%, rgba(0,0,0,0.55) 100%);
+            mix-blend-mode: multiply;
+        }
+
+        .scroll-indicator {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            opacity: 0;
+            z-index: 10;
+        }
+
+        .scroll-text {
+            font-family: var(--font-sans);
+            font-size: 0.75rem;
+            letter-spacing: 0.4em;
+            text-transform: uppercase;
+            color: #ffffff;
+            opacity: 0.8;
+            font-weight: 300;
+        }
+
+        .scroll-line {
+            width: 2px;
+            height: 80px;
+            background: rgba(255, 255, 255, 0.15);
+            position: relative;
+            overflow: hidden;
+            border-radius: 2px;
+        }
+
+        .scroll-line::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 50%;
+            background: #ffffff;
+            box-shadow: 0 0 10px rgba(255, 255, 255, 0.9);
+            animation: scroll-down 2s infinite cubic-bezier(0.65, 0, 0.35, 1);
+        }
+
+        @keyframes scroll-down {
+            0% { transform: translateY(-100%); }
+            100% { transform: translateY(200%); }
+        }
+
+        /* ==========================================================================
+           BUTTONS
+           ========================================================================== */
+        .btn {
+            position: relative;
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            padding: 1rem 3rem;
+            font-family: var(--font-sans);
+            font-size: 1rem;
+            font-weight: 500;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--color-bg-base);
+            background: var(--color-primary);
+            border: none;
+            border-radius: 50px;
+            transition: transform 0.3s var(--ease-out-expo);
+            box-shadow: 0 10px 30px rgba(255, 204, 0, 0.2);
+            text-decoration: none;
+            outline: none;
+            /* GPU-promoted layer with crisp, isolated rendering. Animating box-shadow directly
+               (as this previously did) forces the compositor to repaint a blurred shadow on every
+               frame of a moving transform — that repaint lag is what reads as "the button is
+               blurred" while it's being dragged/hovered. Swapping to a pseudo-element glow that
+               only crossfades opacity removes that repaint entirely. */
+            transform: translateZ(0);
+            will-change: transform;
+            backface-visibility: hidden;
+        }
+
+        @media (max-width: 768px) { .btn { cursor: pointer; } }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            background: rgba(255, 255, 255, 0.25);
+            opacity: 0;
+            transition: opacity 0.4s ease;
+            pointer-events: none;
+        }
+
+        /* Glow lives on its own pseudo-element, sized slightly larger and blurred once, statically —
+           never re-blurred mid-transition. Hover only crossfades its opacity, which is cheap and
+           never causes the crisp button content above it to look soft. */
+        .btn::after {
+            content: '';
+            position: absolute;
+            inset: -6px;
+            border-radius: inherit;
+            box-shadow: 0 15px 40px rgba(255, 204, 0, 0.4);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .btn:hover {
+            transform: translateZ(0) translateY(-3px) scale(1.02);
+        }
+
+        .btn:hover::before { opacity: 1; }
+        .btn:hover::after { opacity: 1; }
+
+        .btn-outline {
+            background: transparent;
+            color: var(--color-primary);
+            border: 1px solid var(--color-primary);
+            box-shadow: none;
+        }
+
+        .btn-outline::after {
+            box-shadow: 0 0 24px rgba(255, 204, 0, 0.35);
+        }
+
+        .btn-outline:hover {
+            background: rgba(255, 204, 0, 0.15);
+        }
+
+        .btn-outline:hover::after { opacity: 1; }
+
+        /* ==========================================================================
+           LAYOUT & SECTIONS
+           ========================================================================== */
+        section {
+            position: relative;
+            width: 100vw;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: var(--spacing-md);
+            text-align: center;
+            transform-style: preserve-3d;
+        }
+
+        #hero {
+            height: 100vh;
+            min-height: 600px;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        @supports (height: 100svh) {
+            #hero { height: 100svh; }
+            #game { min-height: 100svh; }
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-top: -80px;
+            transform: translateZ(0);
+        }
+
+        .hero-flower-container {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 600px;
+            height: 600px;
+            z-index: -1;
+            opacity: 0.15;
+            pointer-events: none;
+        }
+
+        .story-section {
+            padding: var(--spacing-xl) var(--spacing-md);
+        }
+
+        .story-container {
+            max-width: 800px;
+            margin: 0 auto;
+            transform: translateZ(0);
+        }
+
+        .story-text {
+            opacity: 0;
+            transform: translateY(50px);
+            will-change: opacity, transform, filter;
+        }
+
+        .flower-art-container {
+            width: 100%;
+            max-width: 450px;
+            height: auto;
+            aspect-ratio: 1/1;
+            margin: var(--spacing-lg) auto 5rem auto;
+            position: relative;
+        }
+
+        #math-sunflower {
+            width: 100%;
+            height: 100%;
+            overflow: visible;
+        }
+
+        .seed {
+            fill: #3a2500;
+            transition: fill 0.3s ease;
+        }
+
+        .seed:hover { fill: var(--color-primary); }
+
+        .petal {
+            fill: none;
+            stroke: var(--color-primary);
+            stroke-width: 1;
+            transform-origin: center;
+            opacity: 0;
+        }
+
+        /* Nickname trio */
+        .nickname-row {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 1.2rem;
+            margin-top: var(--spacing-lg);
+        }
+
+        .nickname-card {
+            width: 220px;
+            padding: 2rem 1.5rem;
+            border: 1px solid rgba(255, 204, 0, 0.25);
+            border-radius: 16px;
+            background: rgba(255, 204, 0, 0.04);
+            backdrop-filter: blur(4px);
+            transition: border-color 0.4s ease, background-color 0.4s ease, transform 0.45s var(--ease-soft), box-shadow 0.45s var(--ease-soft);
+            transform-style: preserve-3d;
+        }
+
+        /* Scroll-in reveal is GSAP-driven with inline styles + clearProps, so this hover transform
+           only ever takes effect once the reveal has fully finished and handed control back to CSS. */
+        .nickname-card:hover {
+            border-color: rgba(255, 204, 0, 0.6);
+            background: rgba(255, 204, 0, 0.08);
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.35), 0 0 30px rgba(255,204,0,0.08);
+        }
+
+        .nickname-label {
+            font-family: var(--font-serif);
+            font-style: italic;
+            font-size: 1.6rem;
+            color: var(--color-primary);
+            margin-bottom: 0.6rem;
+        }
+
+        .nickname-desc {
+            font-size: 0.85rem;
+            line-height: 1.6;
+            color: var(--color-text-muted);
+            letter-spacing: 0.01em;
+        }
+
+        /* Philippines / distance section */
+        .map-line {
+            position: relative;
+            width: 100%;
+            max-width: 500px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin: var(--spacing-lg) auto;
+            opacity: 0;
+            transform: translateY(30px);
+        }
+
+        .map-line .place {
+            font-family: var(--font-serif);
+            font-size: clamp(1rem, 2.5vw, 1.4rem);
+            color: var(--color-text-main);
+            white-space: nowrap;
+        }
+
+        .map-line .dotted-path {
+            flex: 1;
+            height: 1px;
+            margin: 0 1rem;
+            background-image: linear-gradient(to right, var(--color-primary) 40%, transparent 0%);
+            background-position: bottom;
+            background-size: 8px 1px;
+            background-repeat: repeat-x;
+            position: relative;
+        }
+
+        .map-line .dotted-path::after {
+            content: '✦';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: var(--color-primary);
+            font-size: 0.8rem;
+            background: var(--color-bg-current);
+            padding: 0 6px;
+        }
+
+        /* Timeline beats */
+        .timeline-track {
+            display: flex;
+            flex-direction: column;
+            gap: 3rem;
+            max-width: 600px;
+            margin: var(--spacing-lg) auto 0 auto;
+            position: relative;
+        }
+
+        .timeline-track::before {
+            content: '';
+            position: absolute;
+            left: 50%;
+            top: 10px;
+            bottom: 10px;
+            width: 1px;
+            background: linear-gradient(to bottom, transparent, rgba(255,204,0,0.3) 15%, rgba(255,204,0,0.3) 85%, transparent);
+            transform: translateX(-50%);
+        }
+
+        .timeline-beat {
+            position: relative;
+            opacity: 0;
+            transform: translateY(30px);
+            will-change: opacity, transform;
+        }
+
+        .timeline-marker {
+            font-family: var(--font-sans);
+            font-size: 0.75rem;
+            letter-spacing: 0.3em;
+            text-transform: uppercase;
+            color: var(--color-primary);
+            opacity: 0.85;
+            margin-bottom: 0.8rem;
+            display: inline-block;
+            position: relative;
+            background: var(--color-bg-current);
+            padding: 0 1rem;
+        }
+
+        .timeline-beat-text {
+            font-size: clamp(1rem, 1.5vw, 1.3rem);
+            line-height: 1.7;
+            color: var(--color-text-muted);
+        }
+
+        .game-container {
+            position: relative;
+            width: 100%;
+            max-width: 800px;
+            height: 60vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transform: translateZ(0);
+        }
+
+        .question-text {
+            font-size: clamp(2rem, 4vw, 3.5rem);
+            margin-bottom: var(--spacing-md);
+            font-family: var(--font-serif);
+            color: var(--color-text-main);
+            text-shadow: 0 0 20px rgba(255, 255, 255, 0.1);
+        }
+
+        .buttons-wrapper {
+            position: relative;
+            display: flex;
+            gap: calc(var(--spacing-md) * 2.4);
+            margin-bottom: var(--spacing-md);
+            width: 100%;
+            justify-content: center;
+            align-items: center;
+            height: 60px;
+        }
+
+        /* Buttons must always stay perfectly crisp — no blur/filter is ever applied to this
+           reveal, only opacity + a gentle scale, since these are interactive controls. */
+        .buttons-reveal {
+            opacity: 0;
+            transform: translateY(24px) scale(0.92);
+        }
+
+        .reveal-fade {
+            opacity: 0;
+        }
+
+        #btn-yes { z-index: 10; }
+        #btn-no { position: relative; z-index: 20; }
+
+        .reaction-text {
+            font-family: var(--font-sans);
+            font-size: 1.1rem;
+            color: var(--color-text-main);
+            min-height: 40px;
+            margin-top: 1.5rem;
+            font-style: italic;
+            opacity: 0;
+        }
+
+        /* ==========================================================================
+           CINEMATIC FINALE SECTION
+           ========================================================================== */
+        #finale {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: radial-gradient(circle at center, rgba(30, 20, 0, 0.95) 0%, #000 100%);
+            z-index: 9000;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            pointer-events: none;
+            visibility: hidden;
+            overflow: hidden;
+        }
+
+        .finale-glow-orb {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 60vw;
+            height: 60vw;
+            min-width: 800px;
+            min-height: 800px;
+            background: radial-gradient(circle, rgba(255,204,0,0.15) 0%, transparent 60%);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* Secondary inner orb for a richer, layered cinematic glow */
+        .finale-glow-orb-inner {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 30vw;
+            height: 30vw;
+            min-width: 380px;
+            min-height: 380px;
+            background: radial-gradient(circle, rgba(255,140,40,0.22) 0%, transparent 65%);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 1;
+            opacity: 0;
+        }
+
+        /* Cinematic film-grain / vignette overlay for the finale, pure CSS, no asset */
+        .finale-vignette {
+            position: absolute;
+            inset: 0;
+            z-index: 3;
+            pointer-events: none;
+            background: radial-gradient(ellipse at center, transparent 40%, rgba(0,0,0,0.65) 100%);
+        }
+
+        
+
+        /* ==========================================================================
+           FINALE VIDEO (closing beat — plays after the heart forms, freezes on its
+           last frame and stays there forever)
+           ========================================================================== */
+        #finale-video-stage {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: #000;
+            z-index: 9500;
+            opacity: 0;
+            pointer-events: none;
+            visibility: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        #finale-video {
+            width: 100%;
+            height: 100%;
+            max-width: 100vw;
+            max-height: 100vh;
+            object-fit: contain; /* Keeps your 720p ratio perfect */
+            background: #000;
+            display: block;
+            pointer-events: none;
+            user-select: none;
+        }
+
+        /* ==========================================================================
+           REDUCED MOTION
+           ========================================================================== */
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.001ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.001ms !important;
+            }
+        }
+
+        /* ==========================================================================
+           MOBILE RESPONSIVENESS
+           ========================================================================== */
+        @media (max-width: 768px) {
+            :root {
+                --spacing-md: 1.5rem;
+                --spacing-lg: 3rem;
+                --spacing-xl: 5rem;
+            }
+
+            .hero-content { margin-top: -40px; }
+
+            .buttons-wrapper { gap: var(--spacing-sm); }
+
+            .btn {
+                padding: 0.8rem 2rem;
+                font-size: 0.9rem;
+            }
+
+            .hero-flower-container {
+                width: 150vw;
+                height: 150vw;
+            }
+
+            .flower-art-container {
+                max-width: 300px;
+                margin-bottom: 3rem;
+            }
+
+            .text-signature::before { left: -40px; width: 25px; }
+            .text-signature::after { right: -40px; width: 25px; }
+
+            .nickname-card {
+                width: 100%;
+                max-width: 280px;
+                padding: 1.5rem 1.2rem;
+            }
+
+            .map-line {
+                flex-direction: column;
+                gap: 0.6rem;
+            }
+
+            .map-line .dotted-path {
+                width: 1px;
+                height: 50px;
+                margin: 0;
+                background-image: linear-gradient(to bottom, var(--color-primary) 40%, transparent 0%);
+                background-size: 1px 8px;
+            }
+
+            .timeline-track {
+                gap: 2.2rem;
+                margin-top: var(--spacing-md);
+            }
+
+            .timeline-beat-text { font-size: 1rem; }
+
+            .finale-glow-orb-inner {
+                width: 60vw;
+                height: 60vw;
+                min-width: 260px;
+                min-height: 260px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .text-hero { font-size: clamp(2.6rem, 13vw, 4rem); }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Custom Cursor -->
+    <div id="cursor-dot"></div>
+    <div id="cursor-ring"></div>
+
+    <!-- Preloader -->
+    <div id="preloader">
+        <svg class="preloader-svg" viewBox="0 0 100 100">
+            <path id="preloader-path" d="M50,10 C50,10 60,30 80,30 C100,30 90,50 90,50 C90,50 100,70 80,70 C60,70 50,90 50,90 C50,90 40,70 20,70 C0,70 10,50 10,50 C10,50 0,30 20,30 C40,30 50,10 50,10 Z" />
+            <circle cx="50" cy="50" r="10" fill="none" stroke="var(--color-primary)" stroke-width="2"/>
+        </svg>
+        <div class="preloader-text">FOR GLY</div>
+        <div class="progress-bar-container" id="progress-container">
+            <div class="progress-bar" id="progress-bar"></div>
+        </div>
+        <div id="start-experience-text">CLICK ANYWHERE TO BEGIN</div>
+    </div>
+
+    <!-- Backgrounds -->
+    <div id="webgl-container"></div>
+    <canvas id="interactive-canvas"></canvas>
+    <div id="vignette-layer"></div>
+
+    <!-- Main Content -->
+    <main id="main-content">
+
+        <!-- Hero Section -->
+        <section id="hero">
+            <div class="hero-flower-container">
+                <svg viewBox="0 0 200 200" width="100%" height="100%">
+                    <defs>
+                        <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+                            <stop offset="0%" stop-color="var(--color-primary)" stop-opacity="0.5"/>
+                            <stop offset="100%" stop-color="var(--color-primary)" stop-opacity="0"/>
+                        </radialGradient>
+                    </defs>
+                    <circle cx="100" cy="100" r="80" fill="url(#glow)"/>
+                    <g id="hero-petals" stroke="var(--color-primary)" stroke-width="0.5" fill="none"></g>
+                </svg>
+            </div>
+
+            <div class="hero-content">
+                <h1 class="text-hero motion-blur-text" id="hero-title">Hi, Gly.</h1>
+                <h2 class="text-subtitle motion-blur-text" id="hero-subtitle">my favorite person to talk to, no matter the day</h2>
+                <p class="text-signature motion-blur-text" id="hero-signature">by saswat</p>
+            </div>
+
+            <div class="scroll-indicator" id="scroll-indicator">
+                <span class="scroll-text">Scroll to explore</span>
+                <div class="scroll-line"></div>
+            </div>
+        </section>
+
+        <!-- Story Section 1 -->
+        <section class="story-section" id="story-2">
+            <div class="story-container">
+                <h2 class="text-title story-text">Made this because a text felt too small for what I wanted to say.</h2>
+                <div class="flower-art-container cursor-hover">
+                    <svg id="math-sunflower" viewBox="-200 -200 400 400">
+                        <g id="sunflower-petals"></g>
+                        <g id="sunflower-seeds"></g>
+                    </svg>
+                </div>
+                <p class="text-body story-text">
+                    Yellow's my favorite color, and somewhere along the way I found out it's yours too. So that's the theme running through this whole page, ours before it was the site's. Scroll down, there's more.
+                </p>
+            </div>
+        </section>
+
+        <!-- Story Section 3: Nicknames -->
+        <section class="story-section" id="story-3">
+            <div class="story-container">
+                <h2 class="text-title story-text">You go by a few names with me.</h2>
+                <p class="text-body story-text">None of them are your real name, and somehow all of them still fit.</p>
+
+                <div class="nickname-row">
+                    <div class="nickname-card story-text">
+                        <div class="nickname-label">Gly</div>
+                        <div class="nickname-desc">Glaiza is your name to the world, but Gly is my default. It's the one that naturally comes out whenever I think of you or talk about you.</div>
+                    </div>
+                    <div class="nickname-card story-text">
+                        <div class="nickname-label">Princess</div>
+                        <div class="nickname-desc">Because of the elegant way you dress, the way you look, and how you live your life. It all just makes me frame you like a princess.</div>
+                    </div>
+                    <div class="nickname-card story-text">
+                        <div class="nickname-label">Piggy</div>
+                        <div class="nickname-desc">Because of your beautiful Filipino nose. It's just so cute, especially the way you squeeze it when we are talking on video calls together.</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Story Section 4: Distance -->
+        <section class="story-section" id="story-4">
+            <div class="story-container">
+                <h2 class="text-title story-text">You're in the Philippines. I'm in Nepal.</h2>
+                <div class="map-line story-text">
+                    <span class="place">Philippines</span>
+                    <div class="dotted-path"></div>
+                    <span class="place">Nepal</span>
+                </div>
+                <p class="text-body story-text">
+                    Two countries, about two hours and fifteen minutes apart in time. Not exactly close, but it's never really gotten in the way of anything that mattered.
+                </p>
+            </div>
+        </section>
+
+        <!-- Story Section: Timeline -->
+        <section class="story-section" id="story-timeline">
+            <div class="story-container">
+                <h2 class="text-title story-text">Here's the part that actually matters.</h2>
+
+                <div class="timeline-track">
+                    <div class="timeline-beat">
+                        <span class="timeline-marker">The Gap</span>
+                        <p class="timeline-beat-text">We went 7 months without talking. No fight, no real reason, life just got in the way and we let it.</p>
+                    </div>
+                    <div class="timeline-beat">
+                        <span class="timeline-marker">The Email</span>
+                        <p class="timeline-beat-text">Then, out of nowhere, you emailed me. I still don't fully know what made you reach out again after that long, but I'm glad you did.</p>
+                    </div>
+                    <div class="timeline-beat">
+                        <span class="timeline-marker">Now</span>
+                        <p class="timeline-beat-text">We've been talking ever since, and it hasn't really stopped. Different country, same conversation, just picked back up like it never paused.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="story-section" id="story-trust">
+            <div class="story-container">
+                <h2 class="text-title story-text">You trust me with a lot.</h2>
+                <p class="text-body story-text">
+                    You're so much more open with me now. Even when you pretend you don't like it, the vulnerable moments and the things you share with me on video calls mean everything. I love seeing that side of you, and I appreciate you so much for trusting me so heavily.
+                </p>
+            </div>
+        </section>
+
+        <!-- Story Section 5 -->
+        <section class="story-section" id="story-5">
+            <div class="story-container">
+                <h2 class="text-title story-text">I only have one real wish.</h2>
+                <p class="text-body story-text">
+                    I don't have a genie to grant my wishes, but there's one thing I want that only you can make happen. Please come meet me in Nepal within 10 months. That's the one wish only you can fulfill.<br><br>
+                    <span style="font-size: 0.85rem; opacity: 0.7; font-style: italic;">Asked on: 6-21-2026</span>
+                </p>
+            </div>
+        </section>
+
+        <!-- Interactive Game Section -->
+        <section id="game">
+            <div class="game-container">
+                <h2 class="question-text story-text">So, I have to ask...</h2>
+                <h3 class="text-title story-text" style="font-size: clamp(1.5rem, 3vw, 2.5rem); margin-bottom: 2rem;">
+                    Do you like the person who made this site for you?
+                </h3>
+
+                <div class="buttons-wrapper buttons-reveal" id="game-buttons">
+                    <button id="btn-yes" class="btn cursor-hover">YES</button>
+                    <button id="btn-no" class="btn btn-outline cursor-hover">NO</button>
+                </div>
+
+                <div class="reaction-text reveal-fade" id="reaction-text">Try clicking No. 😛</div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Finale Section (heart formation + closing video prep) -->
+    <div id="finale">
+        <div class="finale-glow-orb"></div>
+        <div class="finale-glow-orb-inner"></div>
+        <div class="finale-vignette"></div>
+    </div>
+
+    <!-- Closing video beat — fades in over black after the finale text, plays once,
+         then freezes on its final frame forever. Source intentionally left blank;
+         drop the video URL into the src attribute below. -->
+    <div id="finale-video-stage">
+        <video id="finale-video" playsinline preload="auto" src="https://videotourl.com/videos/1782048242681-141f108a-aec4-4dc1-bf73-6aef3e4d7d4b.mp4" disablePictureInPicture controlsList="nodownload nofullscreen noremoteplayback" oncontextmenu="return false;" tabindex="-1"></video>
+    </div>
+
+    <!-- ==========================================================================
+         JAVASCRIPT LOGIC
+         ========================================================================== -->
+    <script>
+        if (history.scrollRestoration) history.scrollRestoration = 'manual';
+        window.addEventListener('beforeunload', () => window.scrollTo(0, 0));
+        window.addEventListener('load', () => window.scrollTo(0, 0));
+
+        document.addEventListener('contextmenu', event => event.preventDefault());
+        document.addEventListener('keydown', event => {
+            if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'a') {
+                event.preventDefault();
+            }
+        });
+
+        const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        const MathUtils = {
+            lerp: (a, b, n) => (1 - n) * a + n * b,
+            clamp: (v, min, max) => Math.max(min, Math.min(max, v)),
+            random: (min, max) => Math.random() * (max - min) + min,
+            distance: (x1, y1, x2, y2) => Math.hypot(x2 - x1, y2 - y1)
+        };
+
+        const State = {
+            isMobile: window.innerWidth <= 768,
+            audioEnabled: false,
+            gameAttempts: 0,
+            mouse: { x: window.innerWidth / 2, y: window.innerHeight / 2 },
+            theme: 'yellow'
+        };
+
+        window.addEventListener('resize', () => {
+            State.isMobile = window.innerWidth <= 768;
+        });
+
+        // ==========================================================================
+        // FINALE VIDEO PRELOAD
+        // Primed from the very start, in parallel with the rest of the preloader's
+        // asset checks, so that by the time someone actually reaches the end of the
+        // experience the video is already sitting ready in memory — no buffering,
+        // no stall, no late pop-in. Add the video URL to the `src` attribute on the
+        // <video id="finale-video"> element above; everything else just works.
+        // ==========================================================================
+        const finaleVideo = document.getElementById('finale-video');
+        const finaleVideoStage = document.getElementById('finale-video-stage');
+        let finaleVideoReady = false;
+
+        function primeFinaleVideo() {
+            if (!finaleVideo.getAttribute('src')) return; // nothing to preload yet
+            const markReady = () => { finaleVideoReady = true; };
+            finaleVideo.addEventListener('canplaythrough', markReady, { once: true });
+            finaleVideo.load();
+            // Safety net: some mobile browsers never fire canplaythrough until play() is
+            // called, so don't let the whole sequence hinge on that one event forever.
+            setTimeout(markReady, 6000);
+        }
+        primeFinaleVideo();
+
+        // ==========================================================================
+        // AUDIO MANAGER
+        // ==========================================================================
+        class SoundManager {
+            constructor() {
+                this.bgMusic = new Audio('https://archive.org/download/100ClassicalMusicMasterpieces/1698%20Pachelbel%20%2C%20Canon%20in%20D.mp3');
+                this.bgMusic.preload = 'auto';
+                this.bgMusic.loop = true;
+                this.bgMusic.volume = 1.0;
+                this.bgMusic.load();
+
+                this.sfxCtx = null;
+                this.isPlaying = false;
+            }
+
+            initCtx() {
+                if (!this.sfxCtx) this.sfxCtx = new (window.AudioContext || window.webkitAudioContext)();
+                if (this.sfxCtx.state === 'suspended') this.sfxCtx.resume();
+            }
+
+            playHover() {
+                if (!this.isPlaying) return;
+                this.initCtx();
+                const osc = this.sfxCtx.createOscillator();
+                const gain = this.sfxCtx.createGain();
+
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(880, this.sfxCtx.currentTime);
+
+                gain.gain.setValueAtTime(0, this.sfxCtx.currentTime);
+                gain.gain.linearRampToValueAtTime(0.02, this.sfxCtx.currentTime + 0.01);
+                gain.gain.exponentialRampToValueAtTime(0.001, this.sfxCtx.currentTime + 0.4);
+
+                osc.connect(gain);
+                gain.connect(this.sfxCtx.destination);
+                osc.start();
+                osc.stop(this.sfxCtx.currentTime + 0.4);
+            }
+
+            playEscape(attempt) {
+                if (!this.isPlaying) return;
+                this.initCtx();
+
+                const baseFreq = 523.25 + (attempt * 30);
+
+                const osc = this.sfxCtx.createOscillator();
+                const gain = this.sfxCtx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(baseFreq, this.sfxCtx.currentTime);
+
+                gain.gain.setValueAtTime(0, this.sfxCtx.currentTime);
+                gain.gain.linearRampToValueAtTime(0.08, this.sfxCtx.currentTime + 0.01);
+                gain.gain.exponentialRampToValueAtTime(0.001, this.sfxCtx.currentTime + 0.4);
+
+                osc.connect(gain);
+                gain.connect(this.sfxCtx.destination);
+                osc.start();
+                osc.stop(this.sfxCtx.currentTime + 0.4);
+            }
+
+            playImplode() {
+                if (!this.isPlaying) return;
+                this.initCtx();
+
+                const lowOsc = this.sfxCtx.createOscillator();
+                const lowGain = this.sfxCtx.createGain();
+                lowOsc.type = 'sine';
+                lowOsc.frequency.setValueAtTime(60, this.sfxCtx.currentTime);
+                lowOsc.frequency.exponentialRampToValueAtTime(120, this.sfxCtx.currentTime + 1.5);
+
+                lowGain.gain.setValueAtTime(0, this.sfxCtx.currentTime);
+                lowGain.gain.linearRampToValueAtTime(0.4, this.sfxCtx.currentTime + 1.2);
+                lowGain.gain.exponentialRampToValueAtTime(0.001, this.sfxCtx.currentTime + 1.5);
+
+                lowOsc.connect(lowGain);
+                lowGain.connect(this.sfxCtx.destination);
+                lowOsc.start();
+                lowOsc.stop(this.sfxCtx.currentTime + 1.5);
+
+                for (let i = 0; i < 15; i++) {
+                    setTimeout(() => {
+                        const osc = this.sfxCtx.createOscillator();
+                        const gain = this.sfxCtx.createGain();
+                        osc.type = 'triangle';
+                        osc.frequency.setValueAtTime(600 + Math.random() * 800 + (i * 100), this.sfxCtx.currentTime);
+
+                        gain.gain.setValueAtTime(0, this.sfxCtx.currentTime);
+                        gain.gain.linearRampToValueAtTime(0.05, this.sfxCtx.currentTime + 0.02);
+                        gain.gain.exponentialRampToValueAtTime(0.001, this.sfxCtx.currentTime + 0.8);
+
+                        osc.connect(gain);
+                        gain.connect(this.sfxCtx.destination);
+                        osc.start();
+                        osc.stop(this.sfxCtx.currentTime + 0.8);
+                    }, i * 100);
+                }
+            }
+
+            // ======================================================================
+            // NEW — Fast downward blast whoosh + impact, professional cinematic SFX.
+            // Built from layered noise (filtered) for the "whoosh" body, a fast pitch-
+            // drop sine for air-tearing motion, and a tight sub-bass + multi-partial
+            // metallic transient for the impact when particles slam together. No
+            // samples needed — entirely synthesized so it never has to load.
+            // ======================================================================
+            playWhooshBlast() {
+                if (!this.isPlaying) return;
+                this.initCtx();
+                const ctx = this.sfxCtx;
+                const now = ctx.currentTime;
+
+                // ---- Layer 1: filtered noise whoosh (the "air being torn" body) ----
+                const noiseDuration = 0.62;
+                const bufferSize = Math.floor(ctx.sampleRate * noiseDuration);
+                const noiseBuffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+                const data = noiseBuffer.getChannelData(0);
+                for (let i = 0; i < bufferSize; i++) {
+                    data[i] = (Math.random() * 2 - 1) * (1 - i / bufferSize); // decaying noise
+                }
+                const noiseSrc = ctx.createBufferSource();
+                noiseSrc.buffer = noiseBuffer;
+
+                const noiseFilter = ctx.createBiquadFilter();
+                noiseFilter.type = 'bandpass';
+                noiseFilter.Q.value = 0.9;
+                noiseFilter.frequency.setValueAtTime(220, now);
+                noiseFilter.frequency.exponentialRampToValueAtTime(3200, now + 0.42);
+                noiseFilter.frequency.exponentialRampToValueAtTime(900, now + noiseDuration);
+
+                const noiseGain = ctx.createGain();
+                noiseGain.gain.setValueAtTime(0.0001, now);
+                noiseGain.gain.exponentialRampToValueAtTime(0.5, now + 0.08);
+                noiseGain.gain.exponentialRampToValueAtTime(0.001, now + noiseDuration);
+
+                noiseSrc.connect(noiseFilter);
+                noiseFilter.connect(noiseGain);
+                noiseGain.connect(ctx.destination);
+                noiseSrc.start(now);
+                noiseSrc.stop(now + noiseDuration);
+
+                // ---- Layer 2: fast pitch-drop sine sweep (the "downward streak" feel) ----
+                const sweepOsc = ctx.createOscillator();
+                const sweepGain = ctx.createGain();
+                sweepOsc.type = 'sawtooth';
+                sweepOsc.frequency.setValueAtTime(1400, now);
+                sweepOsc.frequency.exponentialRampToValueAtTime(90, now + 0.66);
+
+                const sweepFilter = ctx.createBiquadFilter();
+                sweepFilter.type = 'lowpass';
+                sweepFilter.frequency.setValueAtTime(2200, now);
+                sweepFilter.frequency.exponentialRampToValueAtTime(300, now + 0.66);
+                sweepFilter.Q.value = 4;
+
+                sweepGain.gain.setValueAtTime(0.0001, now);
+                sweepGain.gain.exponentialRampToValueAtTime(0.22, now + 0.05);
+                sweepGain.gain.exponentialRampToValueAtTime(0.001, now + 0.68);
+
+                sweepOsc.connect(sweepFilter);
+                sweepFilter.connect(sweepGain);
+                sweepGain.connect(ctx.destination);
+                sweepOsc.start(now);
+                sweepOsc.stop(now + 0.7);
+
+                // ---- Layer 3: impact — tight sub punch + metallic shimmer, timed to land
+                //                exactly when the particles slam into formation ----
+                const impactTime = now + 0.64;
+
+                const subOsc = ctx.createOscillator();
+                const subGain = ctx.createGain();
+                subOsc.type = 'sine';
+                subOsc.frequency.setValueAtTime(150, impactTime);
+                subOsc.frequency.exponentialRampToValueAtTime(38, impactTime + 0.35);
+                subGain.gain.setValueAtTime(0.0001, impactTime);
+                subGain.gain.exponentialRampToValueAtTime(0.65, impactTime + 0.02);
+                subGain.gain.exponentialRampToValueAtTime(0.001, impactTime + 0.5);
+                subOsc.connect(subGain);
+                subGain.connect(ctx.destination);
+                subOsc.start(impactTime);
+                subOsc.stop(impactTime + 0.55);
+
+                const shimmerPartials = [1200, 1800, 2640, 3520];
+                shimmerPartials.forEach((freq, i) => {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(freq, impactTime);
+                    gain.gain.setValueAtTime(0.0001, impactTime);
+                    gain.gain.exponentialRampToValueAtTime(0.05 - i * 0.008, impactTime + 0.015);
+                    gain.gain.exponentialRampToValueAtTime(0.0008, impactTime + 0.45 - i * 0.05);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(impactTime);
+                    osc.stop(impactTime + 0.5);
+                });
+            }
+
+            playHeartBloom() {
+                if (!this.isPlaying) return;
+                const chord = [261.63, 329.63, 392.00, 523.25, 659.25, 783.99, 1046.50];
+                chord.forEach((freq, i) => {
+                    setTimeout(() => this.playRoyalChime(freq, 0.15), i * 120);
+                });
+            }
+
+            playRomanticChord() {
+                if (!this.isPlaying) return;
+                const chord = [349.23, 440, 523.25, 698.46];
+                chord.forEach((freq, i) => {
+                    setTimeout(() => this.playRoyalChime(freq, 0.1), i * 80);
+                });
+            }
+
+            playRoyalChime(freq, vol = 0.15) {
+                this.initCtx();
+                const osc = this.sfxCtx.createOscillator();
+                const osc2 = this.sfxCtx.createOscillator();
+                const gain = this.sfxCtx.createGain();
+
+                osc.type = 'sine';
+                osc2.type = 'triangle';
+                osc.frequency.value = freq;
+                osc2.frequency.value = freq * 2;
+
+                osc.connect(gain);
+                osc2.connect(gain);
+                gain.connect(this.sfxCtx.destination);
+
+                const now = this.sfxCtx.currentTime;
+                gain.gain.setValueAtTime(0, now);
+                gain.gain.linearRampToValueAtTime(vol, now + 0.05);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 3.0);
+
+                osc.start(now);
+                osc2.start(now);
+                osc.stop(now + 3.0);
+                osc2.stop(now + 3.0);
+            }
+
+            startMusic() {
+                if (this.isPlaying) return;
+                this.initCtx();
+                this.bgMusic.play()
+                    .then(() => {
+                        this.isPlaying = true;
+                        State.audioEnabled = true;
+                    }).catch(e => {});
+            }
+
+            // Gentle fade-out used right before the closing video takes over, so the
+            // background music doesn't just cut off under the video's own audio.
+            fadeOutMusic(duration = 2.5) {
+                if (!this.isPlaying) return;
+                gsap.to(this.bgMusic, {
+                    volume: 0,
+                    duration,
+                    ease: "power1.inOut",
+                    onComplete: () => this.bgMusic.pause()
+                });
+            }
+        }
+
+        const soundManager = new SoundManager();
+
+        document.querySelectorAll('.cursor-hover').forEach(el => {
+            el.addEventListener('mouseenter', () => soundManager.playHover());
+        });
+
+        // ==========================================================================
+        // CUSTOM CURSOR & INTERACTIVE CANVAS
+        // ==========================================================================
+        class CursorAndTrails {
+            constructor() {
+                this.dot = document.getElementById('cursor-dot');
+                this.ring = document.getElementById('cursor-ring');
+                this.canvas = document.getElementById('interactive-canvas');
+                this.ctx = this.canvas.getContext('2d');
+
+                this.pos = { x: window.innerWidth / 2, y: window.innerHeight / 2 };
+                this.target = { x: window.innerWidth / 2, y: window.innerHeight / 2 };
+                this.lastMouse = { x: window.innerWidth / 2, y: window.innerHeight / 2 };
+
+                this.resize();
+                this.bindEvents();
+                this.render();
+            }
+
+            resize() {
+                this.canvas.width = window.innerWidth;
+                this.canvas.height = window.innerHeight;
+            }
+
+            bindEvents() {
+                window.addEventListener('mousemove', (e) => {
+                    this.target.x = e.clientX;
+                    this.target.y = e.clientY;
+                    State.mouse.x = e.clientX;
+                    State.mouse.y = e.clientY;
+
+                    // Continuous (swept) proximity check, fired on every real mousemove event —
+                    // not just once per animation frame. A fast flick can jump 100+ pixels between
+                    // two rAF samples, which is exactly the gap a single point-distance check misses.
+                    // Checking the full travelled segment closes that gap completely.
+                    if (window.gameManager && !State.isMobile) {
+                        window.gameManager.checkProximitySegment(this.lastMouse.x, this.lastMouse.y, e.clientX, e.clientY);
+                    }
+                    this.lastMouse.x = e.clientX;
+                    this.lastMouse.y = e.clientY;
+                });
+
+                window.addEventListener('touchmove', (e) => {
+                    if (e.touches.length > 0) {
+                        const touch = e.touches[0];
+                        this.target.x = touch.clientX;
+                        this.target.y = touch.clientY;
+                        State.mouse.x = touch.clientX;
+                        State.mouse.y = touch.clientY;
+                    }
+                }, { passive: true });
+
+                window.addEventListener('resize', () => this.resize());
+
+                document.querySelectorAll('.cursor-hover').forEach(el => {
+                    el.addEventListener('mouseenter', () => document.body.classList.add('cursor-hover'));
+                    el.addEventListener('mouseleave', () => document.body.classList.remove('cursor-hover'));
+                });
+            }
+
+            render() {
+                this.pos.x = MathUtils.lerp(this.pos.x, this.target.x, 0.2);
+                this.pos.y = MathUtils.lerp(this.pos.y, this.target.y, 0.2);
+
+                if (!State.isMobile) {
+                    this.dot.style.left = `${this.target.x}px`;
+                    this.dot.style.top = `${this.target.y}px`;
+
+                    this.ring.style.left = `${this.pos.x}px`;
+                    this.ring.style.top = `${this.pos.y}px`;
+                }
+
+                if (window.gameManager && !State.isMobile) {
+                    window.gameManager.checkProximity(this.target.x, this.target.y);
+                }
+
+                this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+                requestAnimationFrame(() => this.render());
+            }
+        }
+
+        const cursorTrails = new CursorAndTrails();
+
+        // ==========================================================================
+        // WEBGL BACKGROUND (Three.js)
+        // ==========================================================================
+        class WebGLBackground {
+            constructor() {
+                this.container = document.getElementById('webgl-container');
+                this.scene = new THREE.Scene();
+
+                this.camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+                this.camera.position.z = 100;
+
+                this.renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+                this.renderer.setSize(window.innerWidth, window.innerHeight);
+                this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+                this.container.appendChild(this.renderer.domElement);
+
+                this.particles = null;
+                this.time = 0;
+                this.isHeartFinale = false;
+                this.currentVelocity = 0;
+
+                // Cinematic camera drift target (used during the finale for a slow dolly)
+                this.cinematicTarget = { x: 0, y: 0, z: 100 };
+                this.cinematicDriftEnabled = false;
+
+                // Manual stretch override — used during the fast downward blast beat so the
+                // particle streaks can be driven directly by the animation timeline instead
+                // of only reacting to live scroll velocity (which is zero while scroll is locked
+                // for the finale). When > 0 this value wins over the scroll-velocity-driven stretch.
+                this.manualStretchOverride = 0;
+
+                this.initParticles();
+                this.bindEvents();
+                this.animate();
+            }
+
+            createParticleTexture() {
+                const canvas = document.createElement('canvas');
+                canvas.width = 64;
+                canvas.height = 64;
+                const ctx = canvas.getContext('2d');
+
+                const gradient = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
+                gradient.addColorStop(0, 'rgba(255, 255, 255, 1)');
+                gradient.addColorStop(0.2, 'rgba(255, 204, 0, 0.8)');
+                gradient.addColorStop(0.5, 'rgba(255, 153, 0, 0.2)');
+                gradient.addColorStop(1, 'rgba(0, 0, 0, 0)');
+
+                ctx.fillStyle = gradient;
+                ctx.fillRect(0, 0, 64, 64);
+
+                return new THREE.CanvasTexture(canvas);
+            }
+
+            initParticles() {
+                const particleCount = State.isMobile ? 2600 : 7000;
+                const geometry = new THREE.BufferGeometry();
+                const positions = new Float32Array(particleCount * 3);
+                const sizes = new Float32Array(particleCount);
+                const randoms = new Float32Array(particleCount);
+
+                for (let i = 0; i < particleCount; i++) {
+                    const radius = Math.random() * 150;
+                    const theta = Math.random() * Math.PI * 2;
+                    const phi = Math.acos((Math.random() * 2) - 1);
+
+                    positions[i * 3] = radius * Math.sin(phi) * Math.cos(theta);
+                    positions[i * 3 + 1] = radius * Math.sin(phi) * Math.sin(theta);
+                    positions[i * 3 + 2] = radius * Math.cos(phi);
+
+                    sizes[i] = Math.random() * 2.0 + 0.5;
+                    randoms[i] = Math.random();
+                }
+
+                geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+                geometry.setAttribute('aSize', new THREE.BufferAttribute(sizes, 1));
+                geometry.setAttribute('aRandom', new THREE.BufferAttribute(randoms, 1));
+
+                const material = new THREE.ShaderMaterial({
+                    uniforms: {
+                        uTime: { value: 0 },
+                        uTexture: { value: this.createParticleTexture() },
+                        uColor: { value: new THREE.Color('#ffcc00') },
+                        uMouse: { value: new THREE.Vector2(0, 0) },
+                        uScrollVelocity: { value: 0 },
+                        // Directional stretch axis for the blast — (0,1) means stretching reads
+                        // as vertical (down-streaking) rather than the old radial/horizontal-only stretch.
+                        uStretchDir: { value: new THREE.Vector2(0, 1) }
+                    },
+                    vertexShader: `
+                        uniform float uTime;
+                        uniform vec2 uMouse;
+                        uniform float uScrollVelocity;
+
+                        attribute float aSize;
+                        attribute float aRandom;
+
+                        varying float vAlpha;
+                        varying float vStretch;
+
+                        void main() {
+                            vec3 pos = position;
+
+                            pos.x += sin(uTime * 0.5 + aRandom * 10.0) * 2.0;
+                            pos.y += cos(uTime * 0.3 + aRandom * 10.0) * 2.0;
+                            pos.z += sin(uTime * 0.4 + aRandom * 10.0) * 2.0;
+
+                            vec2 screenPos = (projectionMatrix * modelViewMatrix * vec4(pos, 1.0)).xy;
+                            float dist = length(screenPos - uMouse);
+                            if(dist < 0.5) {
+                                vec2 dir = normalize(screenPos - uMouse);
+                                pos.x += dir.x * (0.5 - dist) * 10.0;
+                                pos.y += dir.y * (0.5 - dist) * 10.0;
+                            }
+
+                            vec4 mvPosition = modelViewMatrix * vec4(pos, 1.0);
+
+                            vStretch = 1.0 + abs(uScrollVelocity) * 8.0;
+
+                            gl_PointSize = aSize * (300.0 / -mvPosition.z) * vStretch;
+                            gl_Position = projectionMatrix * mvPosition;
+
+                            vAlpha = 0.5 + 0.5 * sin(uTime * 2.0 + aRandom * 20.0);
+                        }
+                    `,
+                    fragmentShader: `
+                        uniform sampler2D uTexture;
+                        uniform vec3 uColor;
+
+                        varying float vAlpha;
+                        varying float vStretch;
+
+                        void main() {
+                            vec2 uv = gl_PointCoord - 0.5;
+                            uv.x *= vStretch;
+                            uv += 0.5;
+
+                            if(uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0) discard;
+
+                            vec4 texColor = texture2D(uTexture, uv);
+                            gl_FragColor = vec4(uColor * texColor.rgb, texColor.a * vAlpha);
+                        }
+                    `,
+                    transparent: true,
+                    blending: THREE.AdditiveBlending,
+                    depthWrite: false
+                });
+
+                this.particles = new THREE.Points(geometry, material);
+                this.scene.add(this.particles);
+            }
+
+            transitionToColor(r, g, b) {
+                gsap.to(this.particles.material.uniforms.uColor.value, {
+                    r: r, g: g, b: b,
+                    duration: 1.5,
+                    ease: "power2.inOut"
+                });
+            }
+
+            bindEvents() {
+                window.addEventListener('resize', () => {
+                    this.camera.aspect = window.innerWidth / window.innerHeight;
+                    this.camera.updateProjectionMatrix();
+                    this.renderer.setSize(window.innerWidth, window.innerHeight);
+                });
+            }
+
+            animate() {
+                requestAnimationFrame(() => this.animate());
+
+                this.time += 0.01;
+                if (this.particles) {
+                    this.particles.material.uniforms.uTime.value = this.time;
+
+                    const nx = (State.mouse.x / window.innerWidth) * 2 - 1;
+                    const ny = -(State.mouse.y / window.innerHeight) * 2 + 1;
+                    this.particles.material.uniforms.uMouse.value.lerp(new THREE.Vector2(nx, ny), 0.1);
+
+                    if (!this.isHeartFinale) {
+                        this.particles.rotation.y = this.time * 0.05;
+                        this.particles.rotation.z = this.time * 0.02;
+
+                        const targetVelocity = Math.abs(window.lenis ? window.lenis.velocity : 0) * 0.02;
+                        this.currentVelocity = MathUtils.lerp(this.currentVelocity, targetVelocity, 0.1);
+                        this.particles.material.uniforms.uScrollVelocity.value = this.currentVelocity;
+                    } else {
+                        // During the finale, manualStretchOverride (driven by the blast timeline)
+                        // takes priority over the live-scroll-derived stretch, since scroll is
+                        // locked here and would otherwise report zero velocity.
+                        if (this.manualStretchOverride > 0) {
+                            this.particles.material.uniforms.uScrollVelocity.value = this.manualStretchOverride;
+                        } else {
+                            const beat = 1 + 0.03 * Math.sin(this.time * 4);
+                            this.particles.scale.set(beat, beat, beat);
+                            this.particles.rotation.y = Math.sin(this.time * 0.5) * 0.1;
+                            this.particles.material.uniforms.uScrollVelocity.value = 0;
+                        }
+                    }
+                }
+
+                if (!this.isHeartFinale) {
+                    this.camera.position.y = -window.scrollY * 0.02;
+                    this.camera.position.x = 0;
+                    this.camera.position.z = 100;
+                } else if (this.cinematicDriftEnabled) {
+                    // Slow cinematic dolly-in + gentle horizontal drift, like a camera operator easing toward the subject
+                    this.camera.position.x = MathUtils.lerp(this.camera.position.x, this.cinematicTarget.x, 0.015);
+                    this.camera.position.y = MathUtils.lerp(this.camera.position.y, this.cinematicTarget.y, 0.015);
+                    this.camera.position.z = MathUtils.lerp(this.camera.position.z, this.cinematicTarget.z, 0.012);
+                    this.camera.lookAt(0, -10, 0);
+                } else {
+                    this.camera.position.y = MathUtils.lerp(this.camera.position.y, 0, 0.05);
+                    this.camera.position.z = MathUtils.lerp(this.camera.position.z, 100, 0.05);
+                }
+
+                this.renderer.render(this.scene, this.camera);
+            }
+        }
+
+        const webglBg = new WebGLBackground();
+
+        // ==========================================================================
+        // SVG GENERATION (Mathematical Sunflower)
+        // ==========================================================================
+        function generateSunflowerSVG() {
+            const heroPetals = document.getElementById('hero-petals');
+            for (let i = 0; i < 36; i++) {
+                const angle = (i * 10) * (Math.PI / 180);
+                const x1 = 100 + Math.cos(angle) * 20;
+                const y1 = 100 + Math.sin(angle) * 20;
+                const x2 = 100 + Math.cos(angle) * 80;
+                const y2 = 100 + Math.sin(angle) * 80;
+
+                const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+                const cp1x = 100 + Math.cos(angle - 0.2) * 50;
+                const cp1y = 100 + Math.sin(angle - 0.2) * 50;
+                const cp2x = 100 + Math.cos(angle + 0.2) * 50;
+                const cp2y = 100 + Math.sin(angle + 0.2) * 50;
+
+                path.setAttribute("d", `M ${x1} ${y1} C ${cp1x} ${cp1y}, ${cp2x} ${cp2y}, ${x2} ${y2}`);
+                heroPetals.appendChild(path);
+            }
+
+            const seedsGroup = document.getElementById('sunflower-seeds');
+            const petalsGroup = document.getElementById('sunflower-petals');
+
+            const numSeeds = 300;
+            const c = 4;
+            const goldenAngle = 137.5 * (Math.PI / 180);
+
+            for (let i = 0; i < numSeeds; i++) {
+                const r = c * Math.sqrt(i);
+                const theta = i * goldenAngle;
+
+                const x = r * Math.cos(theta);
+                const y = r * Math.sin(theta);
+
+                const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+                circle.setAttribute("cx", x);
+                circle.setAttribute("cy", y);
+                circle.setAttribute("r", Math.max(0.5, 2.5 - (i * 0.005)));
+                circle.setAttribute("class", "seed");
+
+                circle.style.opacity = "0";
+                seedsGroup.appendChild(circle);
+            }
+
+            const numPetals = 40;
+            const radius = c * Math.sqrt(numSeeds) + 5;
+
+            for (let i = 0; i < numPetals; i++) {
+                const angle = (i / numPetals) * Math.PI * 2;
+                const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+
+                const pLength = 60;
+                const pWidth = 15;
+
+                const transform = `translate(${radius * Math.cos(angle)}, ${radius * Math.sin(angle)}) rotate(${(angle * 180 / Math.PI) + 90})`;
+
+                path.setAttribute("d", `M 0 0 C -${pWidth} -${pLength/3}, -${pWidth/2} -${pLength}, 0 -${pLength} C ${pWidth/2} -${pLength}, ${pWidth} -${pLength/3}, 0 0`);
+                path.setAttribute("class", "petal");
+                path.setAttribute("transform", transform);
+
+                petalsGroup.appendChild(path);
+            }
+        }
+
+        generateSunflowerSVG();
+
+        // ==========================================================================
+        // ANIMATIONS & SCROLL LOGIC
+        // ==========================================================================
+
+        if (typeof Lenis === 'undefined') {
+            window.Lenis = class {
+                constructor() { this.velocity = 0; }
+                stop() {}
+                start() {}
+                raf() {}
+            };
+        }
+
+        window.lenis = new Lenis({
+            duration: 1.35,
+            easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+            direction: 'vertical',
+            gestureDirection: 'vertical',
+            smooth: true,
+            mouseMultiplier: 1,
+            smoothTouch: false,
+            touchMultiplier: 2,
+            infinite: false,
+        });
+
+        document.documentElement.style.overflow = 'hidden';
+        document.body.style.overflow = 'hidden';
+        window.lenis.stop();
+
+        function raf(time) {
+            window.lenis.raf(time);
+            requestAnimationFrame(raf);
+        }
+        requestAnimationFrame(raf);
+
+        gsap.registerPlugin(ScrollTrigger);
+
+        class Animations {
+            constructor() {
+                this.initPreloader();
+                this.scrollVelocityBlur = { val: 0 };
+            }
+
+            initPreloader() {
+                const tl = gsap.timeline();
+
+                tl.to("#preloader-path", { strokeDashoffset: 0, duration: 2, ease: "power2.inOut" })
+                .to(".preloader-text", { opacity: 1, duration: 1, ease: "power2.out" }, "-=1")
+                .to("#progress-bar", { width: "100%", duration: 1.5, ease: "power2.inOut" }, "-=1.5");
+
+                window.addEventListener('load', () => {
+                    let audioChecks = 0;
+                    const checkAudio = setInterval(() => {
+                        audioChecks++;
+                        if (soundManager.bgMusic.readyState >= 3 || audioChecks > 20) {
+                            clearInterval(checkAudio);
+
+                            tl.to("#progress-container", { opacity: 0, duration: 1, ease: "power2.inOut" })
+                            .to("#start-experience-text", {
+                                opacity: 0.8,
+                                duration: 1.5,
+                                ease: "power2.out",
+                                onComplete: () => {
+                                    gsap.to("#start-experience-text", {
+                                        opacity: 0.3, duration: 1.5, repeat: -1, yoyo: true, ease: "sine.inOut"
+                                    });
+
+                                    const preloaderScreen = document.getElementById('preloader');
+
+                                    const startExperience = (e) => {
+                                        if (e && e.type === 'keydown' && e.key !== ' ' && e.key !== 'Enter') return;
+                                        if (e) e.preventDefault();
+
+                                        soundManager.startMusic();
+
+                                        gsap.to('#cursor-ring', { autoAlpha: 1, duration: 1.5, ease: "power2.out", delay: 0.5 });
+
+                                        gsap.to("#preloader", {
+                                            yPercent: -100, duration: 1.2, ease: "expo.inOut",
+                                            onComplete: () => {
+                                                preloaderScreen.style.display = 'none';
+
+                                                document.documentElement.style.overflow = '';
+                                                document.body.style.overflow = '';
+                                                window.lenis.start();
+
+                                                this.initHero();
+                                                this.initScrollAnimations();
+                                                // Delayed start avoids fighting with the hero entrance, which also animates `filter`
+                                                setTimeout(() => this.initScrollDepth(), 3200);
+                                            }
+                                        });
+
+                                        preloaderScreen.removeEventListener('click', startExperience);
+                                        window.removeEventListener('keydown', startExperience);
+                                    };
+
+                                    preloaderScreen.addEventListener('click', startExperience);
+                                    window.addEventListener('keydown', startExperience);
+                                }
+                            }, "-=0.5");
+                        }
+                    }, 100);
+                });
+            }
+
+            initHero() {
+                const tl = gsap.timeline();
+
+                tl.fromTo("#hero-title",
+                    { opacity: 0, y: 40, filter: "blur(12px)", scale: 0.95 },
+                    { opacity: 1, y: 0, filter: "blur(0px)", scale: 1, duration: 2.5, ease: "expo.out", clearProps: "filter" }
+                )
+                .fromTo("#hero-subtitle",
+                    { opacity: 0, y: 30, filter: "blur(8px)" },
+                    { opacity: 1, y: 0, filter: "blur(0px)", duration: 2, ease: "power3.out", clearProps: "filter" },
+                    "-=1.5"
+                )
+                .fromTo("#hero-signature",
+                    { opacity: 0, y: 20, filter: "blur(5px)" },
+                    { opacity: 1, y: 0, filter: "blur(0px)", duration: 2, ease: "power3.out", clearProps: "filter" },
+                    "-=1.5"
+                )
+                .to("#scroll-indicator", { opacity: 1, duration: 1.5, ease: "power2.inOut" }, "-=1");
+
+                gsap.to(".hero-flower-container", { rotation: 360, duration: 100, repeat: -1, ease: "none" });
+            }
+
+            initScrollAnimations() {
+                // Respect prefers-reduced-motion: a simple, instant-on fade replaces the full
+                // 3D scrub sequence entirely, rather than just skipping the motion and leaving
+                // elements stuck at their hidden starting state.
+                if (prefersReducedMotion) {
+                    document.querySelectorAll('.story-text, .timeline-beat, .buttons-reveal, .reveal-fade').forEach((el) => {
+                        gsap.set(el, { clearProps: "all" });
+                        gsap.to(el, {
+                            scrollTrigger: { trigger: el, start: "top 90%", toggleActions: "play none none none" },
+                            opacity: 1, duration: 0.4, ease: "none"
+                        });
+                    });
+                    gsap.to(".seed, .petal", {
+                        scrollTrigger: { trigger: "#story-2", start: "top 60%", once: true },
+                        opacity: 1, scale: 1, duration: 0.4
+                    });
+                    return;
+                }
+
+                // Each story-text element gets a single, self-contained 3D reveal, scrubbed directly
+                // to scroll position (not a one-shot "play" tween). Because the animation's progress
+                // IS the scroll position, it's mathematically impossible for it to be outrun and snap —
+                // fast or slow scrolling just plays the same motion faster or slower.
+                const storyTexts = document.querySelectorAll('.story-text:not(.nickname-card)');
+                storyTexts.forEach((text) => {
+                    gsap.set(text, { transformPerspective: 600, transformOrigin: "50% 100%" });
+
+                    gsap.fromTo(text,
+                        { y: 70, opacity: 0, rotateX: -35, scale: 0.94, filter: "blur(6px)" },
+                        {
+                            scrollTrigger: {
+                                trigger: text,
+                                start: "top 88%",
+                                end: "top 52%",
+                                scrub: 1.1
+                            },
+                            y: 0, opacity: 1, rotateX: 0, scale: 1, filter: "blur(0px)", ease: "none"
+                        }
+                    );
+                });
+
+                // Nickname cards get their own signature motion: a real card-turn, like each one is
+                // being placed face-up on a table. Each card pivots in around its own vertical axis
+                // (rotateY) rather than just rising, with a slight stagger per card index so they
+                // don't all turn in unison — and a satisfying overshoot settle once scroll carries
+                // past the trigger zone, instead of stopping dead the instant scrubbing ends.
+                const nicknameCards = document.querySelectorAll('.nickname-card');
+                nicknameCards.forEach((card, i) => {
+                    gsap.set(card, { transformPerspective: 1000, transformOrigin: "50% 50%" });
+                    const fromRotateY = i % 2 === 0 ? -75 : 75;
+
+                    const cardTl = gsap.timeline({
+                        scrollTrigger: {
+                            trigger: card,
+                            start: "top 90%",
+                            end: "top 50%",
+                            scrub: 1,
+                            // Hand the card back to CSS once its reveal is fully behind us, so the
+                            // existing :hover lift (translateY + scale, defined in CSS) animates from
+                            // a clean base instead of fighting GSAP's lingering inline transform.
+                            onLeave: () => gsap.set(card, { clearProps: "transform,filter" }),
+                            onEnterBack: () => gsap.set(card, { transformPerspective: 1000, transformOrigin: "50% 50%" })
+                        }
+                    });
+
+                    cardTl.fromTo(card,
+                        { opacity: 0, y: 50, rotateY: fromRotateY, scale: 0.85, filter: "blur(8px)" },
+                        { opacity: 1, y: 0, rotateY: 0, scale: 1, filter: "blur(0px)", ease: "none" }
+                    );
+
+                    // A second, snappier (non-scrubbed) settle once the card has essentially arrived —
+                    // a small spring-back so the card feels like it has weight, not just a tracked value.
+                    // Triggered at the same point the scrub itself completes ("top 50%"), so the two
+                    // never fight over control of `scale` at the same time.
+                    ScrollTrigger.create({
+                        trigger: card,
+                        start: "top 50%",
+                        once: true,
+                        onEnter: () => {
+                            gsap.fromTo(card,
+                                { scale: 1.04 },
+                                { scale: 1, duration: 0.6, ease: "elastic.out(1, 0.5)" }
+                            );
+                        }
+                    });
+                });
+
+                const timelineBeats = document.querySelectorAll('.timeline-beat');
+                timelineBeats.forEach((beat) => {
+                    gsap.set(beat, { transformPerspective: 600, transformOrigin: "50% 100%" });
+                    gsap.fromTo(beat,
+                        { y: 60, opacity: 0, rotateX: -25, filter: "blur(5px)" },
+                        {
+                            scrollTrigger: {
+                                trigger: beat,
+                                start: "top 88%",
+                                end: "top 58%",
+                                scrub: 1.1
+                            },
+                            y: 0, opacity: 1, rotateX: 0, filter: "blur(0px)", ease: "none"
+                        }
+                    );
+                });
+
+                // Buttons & reaction text get their own clean reveal — opacity/scale only,
+                // never filter/blur, since these are interactive controls the person must
+                // be able to read and tap with full clarity the instant they're visible.
+                gsap.to(".buttons-reveal", {
+                    scrollTrigger: { trigger: "#game", start: "top 70%", toggleActions: "play none none reverse" },
+                    opacity: 1, y: 0, scale: 1, duration: 0.9, ease: "back.out(1.6)"
+                });
+                gsap.to(".reveal-fade", {
+                    scrollTrigger: { trigger: "#game", start: "top 60%", toggleActions: "play none none reverse" },
+                    opacity: 1, duration: 0.8, ease: "power2.out", delay: 0.3
+                });
+
+                const seeds = document.querySelectorAll('.seed');
+                const petals = document.querySelectorAll('.petal');
+
+                const flowerTl = gsap.timeline({
+                    scrollTrigger: { trigger: "#story-2", start: "top 60%", once: true }
+                });
+
+                flowerTl.to(seeds, {
+                    opacity: 1, scale: 1, duration: 0.5, stagger: { amount: 2, from: "start" }, ease: "back.out(2)"
+                })
+                .to(petals, {
+                    opacity: 1, scale: 1, rotation: "+=10", duration: 1.5, stagger: { amount: 1, from: "random" }, ease: "elastic.out(1, 0.5)"
+                }, "-=1");
+
+                gsap.to("#math-sunflower", {
+                    scrollTrigger: { trigger: "#story-2", start: "top bottom", end: "bottom top", scrub: 1 },
+                    y: 100, rotation: 15, ease: "none"
+                });
+            }
+
+            // Velocity-driven motion blur + parallax depth on hero text while scrolling past it.
+            // Capped tightly so the blur reads as "polish", never as illegible smear.
+            initScrollDepth() {
+                if (prefersReducedMotion) return;
+
+                const heroEl = document.getElementById('hero');
+                let lastY = window.scrollY;
+                let blurAmount = 0;
+
+                const updateBlur = () => {
+                    const heroRect = heroEl.getBoundingClientRect();
+                    const heroInView = heroRect.bottom > 0;
+
+                    if (heroInView) {
+                        const currentY = window.scrollY;
+                        const velocity = window.lenis ? window.lenis.velocity : (currentY - lastY);
+                        lastY = currentY;
+
+                        const targetBlur = MathUtils.clamp(Math.abs(velocity) * 0.45, 0, 4.5);
+                        blurAmount = MathUtils.lerp(blurAmount, targetBlur, 0.25);
+
+                        gsap.set(".motion-blur-text", { filter: blurAmount > 0.05 ? `blur(${blurAmount.toFixed(2)}px)` : "blur(0px)" });
+                    } else if (blurAmount > 0.05) {
+                        blurAmount = 0;
+                        gsap.set(".motion-blur-text", { filter: "blur(0px)" });
+                    }
+
+                    requestAnimationFrame(updateBlur);
+                };
+                requestAnimationFrame(updateBlur);
+            }
+
+            // ==========================================================================
+            // CINEMATIC FINALE SEQUENCE
+            // A deliberate multi-beat sequence: hold -> FAST DOWNWARD BLAST (motion-blur
+            // streak, all particles tearing down and slamming together) -> heart bloom ->
+            // reveal -> resolve -> cut to black -> closing video, frozen forever on its
+            // last frame. Each beat is paced independently so the blast, heart formation,
+            // and text reveals never compete.
+            // ==========================================================================
+            triggerFinale() {
+                window.lenis.stop();
+                State.theme = 'yellow';
+
+                // Reset the camera to a clean, centered resting position before the finale
+                // begins. Whatever scroll-driven camera.position.y the page happened to be
+                // sitting at otherwise carries straight into the blast — that leftover
+                // offset, not the particle math, was why the gather/heart could appear to
+                // sit too high, almost out of frame, right after clicking Yes.
+                webglBg.camera.position.set(0, 0, 100);
+                webglBg.camera.rotation.set(0, 0, 0);
+                webglBg.camera.lookAt(0, 0, 0);
+
+                const masterTl = gsap.timeline();
+
+                // BEAT 1 — The page holds its breath. Fade out the world we've been scrolling through.
+                // Trimmed down: the original glow hold ran ~10s before cutting to black; this now
+                // lands the cut right as the heart finishes blooming (~5s), not long after.
+                masterTl.to("#main-content", { opacity: 0, duration: 1.0, ease: "power2.inOut" })
+                    .set("#finale", { visibility: "visible" })
+                    .to("#finale", { opacity: 1, duration: 1.3, ease: "power2.inOut" }, "-=0.3");
+
+                if (webglBg.particles && !prefersReducedMotion) {
+                    this.runParticleFinale();
+                } else if (webglBg.particles) {
+                    // Reduced-motion fallback: snap, no elaborate physics
+                    webglBg.isHeartFinale = true;
+                    webglBg.transitionToColor(1.0, 0.3, 0.1);
+                }
+
+                // BEAT 2 — Glow blooms in alongside the heart forming.
+                masterTl.fromTo(".finale-glow-orb",
+                    { scale: 0, opacity: 0 },
+                    { scale: 1, opacity: 1, duration: 2.0, ease: "power2.out" }, "-=0.4"
+                )
+                .fromTo(".finale-glow-orb-inner",
+                    { scale: 0.5, opacity: 0 },
+                    { scale: 1, opacity: 1, duration: 2.0, ease: "power2.out" }, "-=1.4"
+                );
+
+                // BEAT 3 — Brief hold on the finished heart, then cut to black for the video.
+                // Timed so the cut lands right after the heart bloom completes, instead of the
+                // long lingering hold the page used to have.
+                masterTl.to({}, { duration: 0.6 })
+                    .add(() => this.transitionToVideo());
+            }
+
+            // ==========================================================================
+            // BEAT 5 — Cut to black, then play the closing video full-bleed, freezing
+            // forever on its last frame once it finishes.
+            // ==========================================================================
+            transitionToVideo() {
+                // Turn off the custom cursor and background graphics FAST
+                gsap.to("#cursor-dot, #cursor-ring", { opacity: 0, duration: 0.2 });
+                gsap.to("#webgl-container, #vignette-layer", { opacity: 0, duration: 0.5 });
+
+                const blackoutTl = gsap.timeline();
+
+                // Fade the entire finale (heart + glow) to pure black VERY FAST.
+                blackoutTl.to("#finale", {
+                    opacity: 0,
+                    duration: 0.5,
+                    ease: "power2.inOut",
+                    onComplete: () => {
+                        document.getElementById('finale').style.visibility = 'hidden';
+                    }
+                })
+                .set("#finale-video-stage", { visibility: "visible" })
+                .to("#finale-video-stage", {
+                    opacity: 1,
+                    duration: 0.5,
+                    ease: "power2.inOut",
+                    onStart: () => this.playFinaleVideo()
+                }, "-=0.2");
+            }
+
+            playFinaleVideo() {
+                if (!finaleVideo.getAttribute('src')) return;
+
+                finaleVideo.loop = false;
+
+                // This "Super Watcher" checks the time constantly to freeze at the perfect spot
+                const freezeAtEnd = () => {
+                    if (finaleVideo.duration && finaleVideo.currentTime >= finaleVideo.duration - 0.2) {
+                        finaleVideo.pause();
+                        finaleVideo.currentTime = finaleVideo.duration;
+                        finaleVideo.removeEventListener('timeupdate', freezeAtEnd);
+                    }
+                };
+
+                const startPlayback = () => {
+                    finaleVideo.currentTime = 0;
+                    finaleVideo.addEventListener('timeupdate', freezeAtEnd);
+                    finaleVideo.addEventListener('ended', () => {
+                        finaleVideo.pause();
+                        finaleVideo.currentTime = finaleVideo.duration;
+                    }, { once: true });
+
+                    finaleVideo.play().catch(() => {
+                        finaleVideo.muted = true;
+                        finaleVideo.play();
+                    });
+                };
+
+                // Check if enough video data is ready, if not, wait for it
+                if (finaleVideo.readyState >= 3) {
+                    startPlayback();
+                } else {
+                    finaleVideo.addEventListener('canplay', startPlayback, { once: true });
+                    finaleVideo.load();
+                }
+            }
+
+            // ==========================================================================
+            // PARTICLE FINALE PHYSICS
+            // PHASE 1 — FAST DOWNWARD BLAST: every particle (regardless of where it started)
+            //           tears straight down the screen at high speed with heavy directional
+            //           motion-blur stretch — like the whole field just got yanked down hard,
+            //           the same "scroll fast" smear feeling, but pushed much further.
+            // PHASE 2 — IMPACT/CONVERGE: as the blast reaches bottom, every particle is yanked
+            //           inward to a single point all at once — the "combine all particles" hit —
+            //           with a sharp flash-color pulse and the impact sound landing exactly on contact.
+            // PHASE 3 — HEART BLOOM: the existing elastic bloom into the heart shape, unchanged.
+            // PHASE 4 — Camera dolly + ember drift + orbit, unchanged from before.
+            // ==========================================================================
+            runParticleFinale() {
+                const positions = webglBg.particles.geometry.attributes.position.array;
+                const startPositions = new Float32Array(positions);
+                const count = positions.length / 3;
+
+                // ---- PHASE 1 targets: every particle gets a point far below the screen,
+                // directly beneath roughly where it already is (small per-particle jitter so
+                // the blast doesn't read as a single rigid sheet), simulating a hard yank down. ----
+                const blastTargets = new Float32Array(positions.length);
+                for (let i = 0; i < positions.length; i += 3) {
+                    const idx = i / 3;
+                    const jitterX = (Math.random() - 0.5) * 30;
+                    const jitterZ = (Math.random() - 0.5) * 40;
+                    blastTargets[i] = startPositions[i] * 0.4 + jitterX;
+                    blastTargets[i + 1] = startPositions[i + 1] - MathUtils.random(520, 760); // long hard drop, streams the full screen
+                    blastTargets[i + 2] = startPositions[i + 2] * 0.5 + jitterZ;
+                }
+
+                // ---- PHASE 2 targets: the same tight, slowly-rotating helix convergence point
+                // used previously — this is the "combine all particles at once" snap-together. ----
+                const convergeTargets = new Float32Array(positions.length);
+                for (let i = 0; i < positions.length; i += 3) {
+                    const idx = i / 3;
+                    const spiralT = (idx % 97) / 97;
+                    const spiralAngle = spiralT * Math.PI * 6;
+                    const spiralR = (1 - spiralT) * 3;
+                    convergeTargets[i] = Math.cos(spiralAngle) * spiralR;
+                    convergeTargets[i + 1] = Math.sin(spiralAngle) * spiralR;
+                    convergeTargets[i + 2] = (spiralT - 0.5) * 4;
+                }
+
+                const heartTargets = new Float32Array(positions.length);
+                const scale = State.isMobile ? 1.8 : 3.5;
+
+                for (let i = 0; i < positions.length; i += 3) {
+                    const t = Math.random() * Math.PI * 2;
+                    const r = Math.random() * 2;
+
+                    const x = 16 * Math.pow(Math.sin(t), 3);
+                    const y = 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t);
+
+                    // Heart shape kept centered on-screen — camera handles any "low in frame" framing.
+                    heartTargets[i] = x * scale + (Math.random() - 0.5) * r * 5;
+                    heartTargets[i + 1] = y * scale + (Math.random() - 0.5) * r * 5;
+                    heartTargets[i + 2] = (Math.random() - 0.5) * r * 10;
+                }
+
+                // ================= PHASE 1: FAST DOWNWARD BLAST =================
+                // Sharp, fast, powerful — particles tear downward in well under half a second,
+                // with the shader's directional stretch driven hard via manualStretchOverride so
+                // every point smears into a long vertical streak, exactly like the page's own
+                // fast-scroll motion blur but amplified into a deliberate cinematic blast.
+                soundManager.playWhooshBlast();
+
+                const blastObj = { val: 0, stretch: 0 };
+                const blastTl = gsap.timeline();
+
+                // Stretch ramps up FAST (the smear appearing almost instantly), holds near-peak
+                // through the bulk of the travel, then the position tween itself eases into the
+                // impact so the streak visibly "catches" right as particles arrive — that's the
+                // part that reads as powerful rather than just fast.
+                blastTl.to(blastObj, {
+                    stretch: 1,
+                    duration: 0.14,
+                    ease: "power2.in",
+                    onUpdate: () => {
+                        webglBg.manualStretchOverride = blastObj.stretch * 9.5; // long, thin streaks like a hard scroll-blur
+                    }
+                }, 0)
+                .to(blastObj, {
+                    val: 1,
+                    duration: 0.62,
+                    ease: "power3.in", // strong, sustained acceleration so streaks stay visible while falling
+                    onUpdate: () => {
+                        for (let i = 0; i < positions.length; i++) {
+                            positions[i] = MathUtils.lerp(startPositions[i], blastTargets[i], blastObj.val);
+                        }
+                        webglBg.particles.geometry.attributes.position.needsUpdate = true;
+                    }
+                }, 0)
+                .to(blastObj, {
+                    stretch: 0,
+                    duration: 0.2,
+                    ease: "power2.out",
+                    onUpdate: () => {
+                        webglBg.manualStretchOverride = blastObj.stretch * 9.5;
+                    },
+                    onComplete: () => { webglBg.manualStretchOverride = 0; }
+                }, 0.6) // stretch relaxes just after impact lands, like the streak "catching" itself
+                .add(() => {
+                    // ================= PHASE 2: COMBINE ALL PARTICLES AT ONCE =================
+                    // A sharp, near-instant snap-together right on the heel of the blast — this is
+                    // the "combine all particles at once" moment — paired with a hot white-hot
+                    // flash via the color uniform for extra punch, then settling to the warm red/gold.
+                    webglBg.particles.rotation.set(0, 0, 0);
+                    webglBg.isHeartFinale = true;
+
+                    // Hot flash on impact, then ease down into the romantic red/gold tone.
+                    webglBg.particles.material.uniforms.uColor.value.setRGB(1.0, 1.0, 1.0);
+                    webglBg.transitionToColor(1.0, 0.3, 0.1);
+
+                    const blastPositions = new Float32Array(positions); // current (post-blast) state
+                    const snapObj = { val: 0 };
+                    gsap.to(snapObj, {
+                        val: 1,
+                        duration: 0.45,
+                        ease: "expo.out", // sharp snap-together, decisive and powerful
+                        onUpdate: () => {
+                            for (let i = 0; i < positions.length; i++) {
+                                positions[i] = MathUtils.lerp(blastPositions[i], convergeTargets[i], snapObj.val);
+                            }
+                            webglBg.particles.geometry.attributes.position.needsUpdate = true;
+                        },
+                        onComplete: () => {
+                            // ================= PHASE 3: HEART BLOOM =================
+                            soundManager.playHeartBloom();
+
+                            const pObj2 = { val: 0 };
+                            gsap.to(pObj2, {
+                                val: 1, duration: 4.2, ease: "elastic.out(1, 0.6)",
+                                onUpdate: () => {
+                                    for (let i = 0; i < positions.length; i++) {
+                                        positions[i] = MathUtils.lerp(convergeTargets[i], heartTargets[i], pObj2.val);
+                                    }
+                                    webglBg.particles.geometry.attributes.position.needsUpdate = true;
+                                },
+                                onComplete: () => {
+                                    // PHASE 4 — Camera dolly: ease the view in toward the formed heart, cinematic and slow.
+                                    webglBg.cinematicTarget = { x: State.isMobile ? 0 : 6, y: -2, z: State.isMobile ? 78 : 70 };
+                                    webglBg.cinematicDriftEnabled = true;
+
+                                    // PHASE 5 — Ember drift once the heart has settled.
+                                    this.startEmberDrift(positions, heartTargets);
+                                }
+                            });
+                        }
+                    });
+                }, 0.72);
+            }
+
+            // A small fraction of the heart's particles continuously rise away from their resting
+            // position and loop back, like embers drifting off a low flame — entirely additive on
+            // top of the formed heart shape (most particles hold still, only ~6% drift), so the
+            // silhouette of the heart never breaks or looks unstable.
+            startEmberDrift(positions, heartTargets) {
+                if (prefersReducedMotion) return;
+
+                const total = positions.length / 3;
+                const emberIndices = [];
+                for (let i = 0; i < total; i++) {
+                    if (i % 16 === 0) emberIndices.push(i);
+                }
+
+                const emberState = emberIndices.map(() => ({
+                    phase: Math.random() * Math.PI * 2,
+                    speed: MathUtils.random(0.4, 0.9),
+                    drift: MathUtils.random(8, 18),
+                    sway: MathUtils.random(2, 5)
+                }));
+
+                const driveEmbers = () => {
+                    if (!webglBg.isHeartFinale) return; // stop cleanly if the scene ever changes
+                    const t = webglBg.time;
+
+                    emberIndices.forEach((idx, j) => {
+                        const i = idx * 3;
+                        const st = emberState[j];
+                        const loopT = ((t * st.speed + st.phase) % (Math.PI * 2)) / (Math.PI * 2);
+
+                        const riseAmount = loopT * st.drift;
+                        const fadeBack = Math.sin(loopT * Math.PI);
+
+                        positions[i] = heartTargets[i] + Math.sin(t * 0.6 + st.phase) * st.sway * fadeBack;
+                        positions[i + 1] = heartTargets[i + 1] + riseAmount;
+                        positions[i + 2] = heartTargets[i + 2] + Math.cos(t * 0.5 + st.phase) * st.sway * 0.5 * fadeBack;
+                    });
+
+                    webglBg.particles.geometry.attributes.position.needsUpdate = true;
+                    requestAnimationFrame(driveEmbers);
+                };
+                requestAnimationFrame(driveEmbers);
+
+                // A second genuinely new touch: once settled, she can gently nudge the camera around
+                // the heart by moving the mouse — a small, soft orbit, not a full free-look, so it
+                // invites lingering on the moment instead of feeling like a 3D toy to fight with.
+                this.enableHeartOrbit();
+            }
+
+            enableHeartOrbit() {
+                if (prefersReducedMotion || State.isMobile) return;
+                let enabled = true;
+                const baseTarget = { ...webglBg.cinematicTarget };
+
+                const onMove = (e) => {
+                    if (!enabled || !webglBg.isHeartFinale) return;
+                    const nx = (e.clientX / window.innerWidth) * 2 - 1;
+                    const ny = (e.clientY / window.innerHeight) * 2 - 1;
+                    webglBg.cinematicTarget.x = baseTarget.x + nx * 14;
+                    webglBg.cinematicTarget.y = baseTarget.y - ny * 8;
+                };
+                window.addEventListener('mousemove', onMove);
+            }
+        }
+
+        const appAnimations = new Animations();
+
+        // ==========================================================================
+        // THE GAME LOGIC
+        // ==========================================================================
+        class InteractiveGame {
+            constructor() {
+                this.btnYes = document.getElementById('btn-yes');
+                this.btnNo = document.getElementById('btn-no');
+                this.reactionText = document.getElementById('reaction-text');
+                this.gameSection = document.getElementById('game');
+
+                this.attempts = 0;
+                this.isEscaping = false;
+                this.colorResetTimer = null;
+
+                this.messages = [
+                    "Try clicking No. 😛",
+                    "Oops, missed it! 🤭",
+                    "Too slow, Gly!",
+                    "Are you even trying? 😂",
+                    "Okay, this is getting silly.",
+                    "Just click Yes! It's easier.",
+                    "You know you want to click Yes. 😉",
+                    "I can do this all day.",
+                    "Fine, I'll make it easier... SIKE! 🏃‍♂️",
+                    "Please? Just click Yes 🥺",
+                    "You're very stubborn, you know that, princess?",
+                    "Okay, I'm running out of breath.",
+                    "Just give up and click YES, piggy! ❤️"
+                ];
+
+                this.init();
+            }
+
+            init() {
+                this.resetNoButton();
+
+                this.btnNo.addEventListener('mouseenter', (e) => this.escape(e));
+                this.btnNo.addEventListener('touchstart', (e) => {
+                    e.preventDefault();
+                    this.escape(e);
+                }, { passive: false });
+                this.btnNo.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    this.escape(e);
+                });
+
+                this.btnYes.addEventListener('click', () => {
+                    soundManager.playRomanticChord();
+                    appAnimations.triggerFinale();
+                });
+            }
+
+            // Shared "is this point too close to NO (and not actually over YES)" test,
+            // used by both the per-frame check and the swept-segment check below.
+            isPointDangerous(mouseX, mouseY) {
+                const noRect = this.btnNo.getBoundingClientRect();
+                const yesRect = this.btnYes.getBoundingClientRect();
+
+                const isOverYesButton = mouseX >= (yesRect.left - 20) && mouseX <= (yesRect.right + 20) &&
+                                        mouseY >= (yesRect.top - 20) && mouseY <= (yesRect.bottom + 20);
+                if (isOverYesButton) return false;
+
+                const btnCenterX = noRect.left + noRect.width / 2;
+                const btnCenterY = noRect.top + noRect.height / 2;
+                const dist = Math.hypot(mouseX - btnCenterX, mouseY - btnCenterY);
+
+                // The safety radius GROWS with attempts, the opposite of the old behaviour where the
+                // escape jump distance shrank over time (which made the button easier, not harder,
+                // to corner the longer you tried). A more determined cursor now gets a more alert button.
+                const baseThreshold = State.isMobile ? 45 : 70;
+                const proximityThreshold = baseThreshold + Math.min(this.attempts * 3, 40);
+
+                return dist < proximityThreshold;
+            }
+
+            checkProximity(mouseX, mouseY) {
+                if (this.isEscaping) return;
+                if (this.isPointDangerous(mouseX, mouseY)) {
+                    this.escape({ clientX: mouseX, clientY: mouseY });
+                }
+            }
+
+            // Continuous collision check along the path the cursor actually travelled between
+            // two mousemove events, not just its endpoint. A fast flick can cross the entire
+            // danger zone between two samples; sampling only the latest point misses that
+            // entirely, which is how the button could previously be "tricked." Checking the
+            // closest point on the swept segment to the button closes that gap.
+            checkProximitySegment(x0, y0, x1, y1) {
+                if (this.isEscaping) return;
+
+                const noRect = this.btnNo.getBoundingClientRect();
+                const btnCenterX = noRect.left + noRect.width / 2;
+                const btnCenterY = noRect.top + noRect.height / 2;
+
+                const dx = x1 - x0;
+                const dy = y1 - y0;
+                const lenSq = dx * dx + dy * dy;
+
+                let closestX, closestY;
+                if (lenSq < 0.001) {
+                    closestX = x1;
+                    closestY = y1;
+                } else {
+                    // Project the button center onto the segment, clamped to the segment's bounds
+                    const t = Math.max(0, Math.min(1, ((btnCenterX - x0) * dx + (btnCenterY - y0) * dy) / lenSq));
+                    closestX = x0 + t * dx;
+                    closestY = y0 + t * dy;
+                }
+
+                if (this.isPointDangerous(closestX, closestY)) {
+                    this.escape({ clientX: x1, clientY: y1 });
+                }
+            }
+
+            resetNoButton() {
+                gsap.set(this.btnNo, { x: 0, y: 0, scaleX: 1, scaleY: 1, rotation: 0 });
+            }
+
+            escape(event) {
+                if (this.isEscaping) return;
+                this.isEscaping = true;
+                this.attempts++;
+
+                soundManager.playEscape(this.attempts);
+
+                const msgIndex = Math.min(this.attempts, this.messages.length - 1);
+                gsap.to(this.reactionText, {
+                    opacity: 0,
+                    duration: 0.15,
+                    onComplete: () => {
+                        this.reactionText.innerText = this.messages[msgIndex];
+                        gsap.to(this.reactionText, { opacity: 1, duration: 0.15 });
+                    }
+                });
+
+                let newBgColor = '#0a0800';
+                let particleColor = { r: 1.0, g: 0.8, b: 0.0 };
+
+                if (this.attempts === 1) {
+                    newBgColor = '#1a0500';
+                    particleColor = { r: 1.0, g: 0.5, b: 0.1 };
+                } else if (this.attempts === 3) {
+                    newBgColor = '#2a0505';
+                    particleColor = { r: 1.0, g: 0.2, b: 0.2 };
+                } else if (this.attempts >= 5) {
+                    newBgColor = 'var(--color-romantic-red)';
+                    particleColor = { r: 1.0, g: 0.05, b: 0.1 };
+                }
+
+                document.documentElement.style.setProperty('--color-bg-current', newBgColor);
+                webglBg.transitionToColor(particleColor.r, particleColor.g, particleColor.b);
+
+                clearTimeout(this.colorResetTimer);
+                this.colorResetTimer = setTimeout(() => {
+                    document.documentElement.style.setProperty('--color-bg-current', '#0a0800');
+                    webglBg.transitionToColor(1.0, 0.8, 0.0);
+                }, 1500);
+
+                const noRect = this.btnNo.getBoundingClientRect();
+                const yesRect = this.btnYes.getBoundingClientRect();
+                const containerRect = this.gameSection.getBoundingClientRect();
+
+                const currentX = gsap.getProperty(this.btnNo, "x") || 0;
+                const currentY = gsap.getProperty(this.btnNo, "y") || 0;
+
+                const unTranslatedLeft = noRect.left - currentX;
+                const unTranslatedTop = noRect.top - currentY;
+
+                const padding = 40;
+                const minTargetX = containerRect.left + padding - unTranslatedLeft;
+                const maxTargetX = containerRect.right - noRect.width - padding - unTranslatedLeft;
+                const minTargetY = containerRect.top + padding - unTranslatedTop;
+                const maxTargetY = containerRect.bottom - noRect.height - padding - unTranslatedTop;
+
+                let safe = false;
+                let targetX = currentX;
+                let targetY = currentY;
+                let calcAttempts = 0;
+
+                while (!safe && calcAttempts < 20) {
+                    let angle;
+                    if (event && calcAttempts === 0) {
+                        let cx, cy;
+                        if (event.touches && event.touches.length > 0) {
+                            cx = event.touches[0].clientX; cy = event.touches[0].clientY;
+                        } else if (event.clientX !== undefined) {
+                            cx = event.clientX; cy = event.clientY;
+                        } else {
+                            cx = noRect.left + noRect.width / 2; cy = noRect.top + noRect.height / 2 + 1;
+                        }
+                        const bx = noRect.left + noRect.width / 2;
+                        const by = noRect.top + noRect.height / 2;
+                        angle = Math.atan2(by - cy, bx - cx);
+                    } else {
+                        angle = Math.random() * Math.PI * 2;
+                    }
+
+                    // Jump distance GROWS with attempts (capped), the opposite of the original logic.
+                    // A button that gets easier to corner the more you try defeats the whole joke —
+                    // this one gets quicker and more decisive instead.
+                    const jumpDist = Math.min(110 + (this.attempts * 6), 220);
+
+                    targetX = currentX + Math.cos(angle) * jumpDist;
+                    targetY = currentY + Math.sin(angle) * jumpDist;
+
+                    const safeMinX = Math.min(minTargetX, maxTargetX);
+                    const safeMaxX = Math.max(minTargetX, maxTargetX);
+                    targetX = Math.max(safeMinX, Math.min(safeMaxX, targetX));
+                    targetY = Math.max(minTargetY, Math.min(maxTargetY, targetY));
+
+                    const targetLeft = unTranslatedLeft + targetX;
+                    const targetTop = unTranslatedTop + targetY;
+                    const targetRight = targetLeft + noRect.width;
+                    const targetBottom = targetTop + noRect.height;
+
+                    const overlapX = !(targetRight < yesRect.left - 20 || targetLeft > yesRect.right + 20);
+                    const overlapY = !(targetBottom < yesRect.top - 20 || targetTop > yesRect.bottom + 20);
+
+                    if (!(overlapX && overlapY)) safe = true;
+                    calcAttempts++;
+                }
+
+                if (!safe) {
+                    targetX = (yesRect.left - containerRect.left > containerRect.right - yesRect.right) ? minTargetX : maxTargetX;
+                    targetY = minTargetY;
+                }
+
+                // The escape itself now reads as a fluid dart rather than a snap: a brief anticipatory
+                // squash toward the cursor (like a flinch), then the dash away with a slight rotation
+                // and stretch in the direction of travel, settling with a soft overshoot. None of this
+                // touches timing of the detection above — it's purely how the already-decided jump looks.
+                const dx = targetX - currentX;
+                const dy = targetY - currentY;
+                const travelAngle = Math.atan2(dy, dx) * (180 / Math.PI);
+
+                const dodgeTl = gsap.timeline();
+
+                dodgeTl.to(this.btnNo, {
+                    scaleX: 0.92, scaleY: 1.06,
+                    duration: 0.07, ease: "power1.out"
+                })
+                .to(this.btnNo, {
+                    x: targetX,
+                    y: targetY,
+                    rotation: travelAngle > 90 || travelAngle < -90 ? -6 : 6,
+                    scaleX: 1.08, scaleY: 0.94,
+                    duration: 0.22,
+                    ease: "power3.out",
+                    onComplete: () => { this.isEscaping = false; }
+                }, "-=0.02")
+                .to(this.btnNo, {
+                    scaleX: 1, scaleY: 1, rotation: 0,
+                    duration: 0.28,
+                    ease: "elastic.out(1, 0.5)"
+                });
+            }
+        }
+
+        const game = new InteractiveGame();
+        window.gameManager = game;
+
+        document.querySelectorAll('.btn').forEach(btn => {
+            if (btn.id === 'btn-no') return;
+
+            btn.addEventListener('mousemove', (e) => {
+                const rect = btn.getBoundingClientRect();
+                const x = e.clientX - rect.left - rect.width / 2;
+                const y = e.clientY - rect.top - rect.height / 2;
+
+                gsap.to(btn, { x: x * 0.2, y: y * 0.2, duration: 0.3, ease: "power2.out" });
+            });
+
+            btn.addEventListener('mouseleave', () => {
+                gsap.to(btn, { x: 0, y: 0, duration: 0.5, ease: "elastic.out(1, 0.3)" });
+            });
+        });
+
+        console.log("%cMade with ❤️ for Gly by saswat", "color: #ffcc00; font-size: 20px; font-weight: bold;");
+
+    </script>
+</body>
+</html>
